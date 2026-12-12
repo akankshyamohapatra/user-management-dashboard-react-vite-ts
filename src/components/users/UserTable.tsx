@@ -12,9 +12,10 @@ import {
 
 interface UserTableProps {
   users: User[];
+  onEdit: (user: User) => void;
 }
 
-function UserTable({ users }: UserTableProps) {
+function UserTable({ users, onEdit }: UserTableProps) {
 
   return (
     <div className="bg-white rounded-xl border shadow-sm">
@@ -27,6 +28,7 @@ function UserTable({ users }: UserTableProps) {
             <TableHead>Name</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Phone</TableHead>
+            <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -43,6 +45,15 @@ function UserTable({ users }: UserTableProps) {
               <TableCell>{user.email}</TableCell>
 
               <TableCell>{user.phone}</TableCell>
+
+              <TableCell>
+                <button
+                    onClick = {() => onEdit(user)}
+                    className="text-blue-600 hover:underline"
+                    >
+                        Edit
+                </button>
+              </TableCell>
 
             </TableRow>
 

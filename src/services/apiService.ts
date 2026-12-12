@@ -41,3 +41,31 @@ export async function createUser(
   
     return data;
   }
+
+
+  //PUT request
+
+  export async function updateUser(userData: User): Promise<User> {
+    
+    const response = await fetch (`${API_URL }/${userData.id}`, {
+
+    method: "PUT",
+
+    headers:{ 
+        "Content-Type": "application/json",
+    },
+
+    body: JSON.stringify(userData),
+
+    });
+
+    if(!response.ok){
+     throw new Error("Failed to update user");
+    }
+
+
+    const data: User = await response.json();
+
+    return data;
+
+  }

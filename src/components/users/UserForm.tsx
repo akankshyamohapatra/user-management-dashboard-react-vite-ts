@@ -10,13 +10,36 @@ interface UserFormProps {
 }
 
 function UserForm({ onSubmit }: UserFormProps) {
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
 
+  const [error, setError] = useState("");
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (!name.trim() || !email.trim() || !phone.trim()) {
+      setError("All fields are required.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    setError("");
+
+    onSubmit({
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+    });
+  }
+
   return (
-    <form>
+    <form onSubmit={handleSubmit}>
       <div className="space-y-4">
 
         <div>
@@ -48,6 +71,10 @@ function UserForm({ onSubmit }: UserFormProps) {
             onChange={(e) => setPhone(e.target.value)}
           />
         </div>
+
+        {error && (
+          <p className="text-sm text-red-500">{error}</p>
+        )}
 
         <button type="submit">
           Save User
