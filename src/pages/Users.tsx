@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 import type { User } from "@/types/type"; 
 
-import { getUsers, createUser } from "@/services/apiService"; 
+import { getUsers, createUser, updateUser } from "@/services/apiService"; 
 
 import UserTable from "../components/users/UserTable";
 import UserForm from "../components/users/UserForm";
@@ -25,6 +25,8 @@ function Users() {
   const [createError, setCreateError] = useState<string | null>(null);
 
   const [dialogOpen, setDialogOpen] = useState(false);
+
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   // Fetch users
   useEffect(() => {
@@ -70,6 +72,77 @@ function Users() {
     }
   }
 
+  //handle editing
+
+function handleEditUser(user: User) {
+
+setSelectedUser(user);
+setDialogOpen(true);
+}
+
+
+
+
+async function handleSubmitUser(userData: {
+    name: string;
+    email: string;
+    phone: string;
+  }) {
+    try {
+      setCreating(true);
+      setCreateError(null);
+  
+      if (selectedUser) {
+        // UPDATE existing user
+  
+        const updatedUser: User = {
+          ...selectedUser,
+          ...userData,
+        };
+  
+        const response = await updateUser(updatedUser);
+  
+        setUsers((currentUsers) =>
+          currentUsers.map((user) =>
+            user.id === selectedUser.id ? response : user
+          )
+        );
+  
+      } else {
+        // CREATE new user
+  
+        const createdUser = await createUser(userData);
+  
+        const newUser: User = {
+          ...createdUser,
+          username: createdUser.name,
+        };
+  
+        setUsers((currentUsers) => [...currentUsers, newUser]);
+      }
+  
+      setDialogOpen(false);
+      setSelectedUser(null);
+  
+    } catch {
+      setCreateError(
+        selectedUser
+          ? "Unable to update user"
+          : "Unable to create user"
+      );
+    } finally {
+      setCreating(false);
+    }
+  }
+  
+
+
+
+
+
+
+
+
   if (loading) {
     return <p>Loading users...</p>;
   }
@@ -107,14 +180,20 @@ return (
         <DialogContent>
   
           <DialogHeader>
-            <DialogTitle>Add New User</DialogTitle>
+            <DialogTitle>{selectedUser? "Edit User" : "Add New User"}</DialogTitle>
   
             <DialogDescription>
-              Enter the details below to create a new user.
+            {selectedUser
+             ? "Update the user's information."
+            : "Enter the details below to create a new user."}
             </DialogDescription>
           </DialogHeader>
   
-          <UserForm onSubmit={handleCreateUser} />
+          <UserForm 
+          onSubmit={handleSubmitUser} 
+          intialData={selectedUser}
+          submitLabel={selectedUser ? "Save Changes" : "Save User"}
+          />
   
           {creating && (
             <p className="text-sm text-blue-500">
@@ -133,7 +212,7 @@ return (
   
       <UserTable 
       users={users} 
-      onEdit={(user) => console.log(user)}
+      onEdit={handleEditUser}
       />
   
     </div>

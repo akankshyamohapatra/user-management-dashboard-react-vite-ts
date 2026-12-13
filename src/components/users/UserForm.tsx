@@ -1,20 +1,34 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
+import type { User } from "@/types/type";
 
 interface UserFormProps {
-  onSubmit: (userData: {
+  onSubmit: (userData: {     //required(compulsory) prop
     name: string;
     email: string;
     phone: string;
   }) => void;
+
+  intialData?: User | null;   //optional prop
+  submitLabel?: string;       //optional prop
 }
 
-function UserForm({ onSubmit }: UserFormProps) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+function UserForm({ onSubmit, intialData, submitLabel = "Save User" }: UserFormProps) {
+  const [name, setName] = useState(intialData?.name ?? "");
+  const [email, setEmail] = useState(intialData?.email ?? "");
+  const [phone, setPhone] = useState(intialData?.phone ?? "");
 
   const [error, setError] = useState("");
+
+useEffect(() => {
+    setName(intialData?.name ?? "");
+    setEmail(intialData?.email ?? "");
+    setPhone(intialData?.phone ?? "");
+setError("");
+}, [intialData]);
+
+
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -77,7 +91,7 @@ function UserForm({ onSubmit }: UserFormProps) {
         )}
 
         <button type="submit">
-          Save User
+         {submitLabel}
         </button>
 
       </div>
