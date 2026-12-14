@@ -1,6 +1,7 @@
 
 import type { User } from "@/types/type";
 
+
 const API_URL = "https://jsonplaceholder.typicode.com/users";
 
 // GET request
@@ -67,5 +68,22 @@ export async function createUser(
     const data: User = await response.json();
 
     return data;
+
+  }
+
+
+
+  //delete request
+
+  export async function deleteUser(userId: number): Promise<void> {
+const response = await fetch(`${API_URL}/${userId}`, {
+
+method: "DELETE",
+
+});
+
+if(!response.ok){
+    throw new Error("Failed to delete user");
+}
 
   }

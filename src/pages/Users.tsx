@@ -1,9 +1,13 @@
 
 import { useEffect, useState } from "react";
 
+import { Input} from "@/components/ui/input";
+
+import { Button } from "@/components/ui/button";
+
 import type { User } from "@/types/type"; 
 
-import { getUsers, createUser, updateUser } from "@/services/apiService"; 
+import { getUsers, createUser, updateUser,deleteUser } from "@/services/apiService"; 
 
 import UserTable from "../components/users/UserTable";
 import UserForm from "../components/users/UserForm";
@@ -16,6 +20,17 @@ import {
     DialogDescription,
   } from "../components/ui/dialog";
 
+  import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+  } from "../components/ui/alert-dialog";
+
 function Users() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -27,6 +42,19 @@ function Users() {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
+  const [userToDelete, setUserToDelete] = useState<User | null>(null);
+
+  const [searchTerm, setSearchTerm] = useState("");
+
+
+
+const filteredUsers = users.filter((user) => 
+
+    user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user.email.toLowerCase().includes(searchTerm.toLowerCase()) 
+);
+
 
   // Fetch users
   useEffect(() => {
@@ -82,7 +110,7 @@ setDialogOpen(true);
 
 
 
-
+//handle submit
 async function handleSubmitUser(userData: {
     name: string;
     email: string;
@@ -136,6 +164,32 @@ async function handleSubmitUser(userData: {
   }
   
 
+//handle delete
+
+function handleDeleteUser(user: User) {
+
+    setUserToDelete(user);
+}
+
+
+async function confirmDeleteUser(){
+    if(!userToDelete) return;
+
+    try{
+        await deleteUser(userToDelete.id);
+
+        setUsers((currentUsers) =>
+        currentUsers.filter((user) => user.id !== userToDelete.id)
+        );
+
+        setUserToDelete(null);
+    } catch {
+        setCreateError("Unable to delete user");
+    }
+}
+
+
+
 
 
 
@@ -173,6 +227,9 @@ return (
   
       </div>
   
+
+  
+
       <Dialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
@@ -209,10 +266,62 @@ return (
   
         </DialogContent>
       </Dialog>
+
+
+
+
+
+      <AlertDialog
+  open={userToDelete !== null}
+  onOpenChange={(open) => {
+    if (!open) {
+      setUserToDelete(null);
+    }
+  }}
+>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>
+        Are you absolutely sure?
+      </AlertDialogTitle>
+
+      <AlertDialogDescription>
+        This action cannot be undone. This will delete{" "}
+        {userToDelete?.name} from your user list.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+
+    <AlertDialogFooter>
+      <AlertDialogCancel>
+        Cancel
+      </AlertDialogCancel>
+
+      <AlertDialogAction onClick={confirmDeleteUser}>
+        Delete
+      </AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
+
+
+
+<div className="flex items-center justify-between gap-4">
+  <Input
+    placeholder="Search by name or email..."
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+  />
+</div>
+
+
+
+
+
   
       <UserTable 
-      users={users} 
+      users={filteredUsers} 
       onEdit={handleEditUser}
+      onDelete={handleDeleteUser}
       />
   
     </div>

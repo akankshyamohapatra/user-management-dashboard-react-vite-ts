@@ -13,9 +13,10 @@ import {
 interface UserTableProps {
   users: User[];
   onEdit: (user: User) => void;
+  onDelete: (user: User) => void;
 }
 
-function UserTable({ users, onEdit }: UserTableProps) {
+function UserTable({ users, onEdit,onDelete }: UserTableProps) {
 
   return (
     <div className="bg-white rounded-xl border shadow-sm">
@@ -34,7 +35,15 @@ function UserTable({ users, onEdit }: UserTableProps) {
 
         <TableBody>
 
-          {users.map((user) => (
+        {users.length === 0 ? (
+    <TableRow>
+      <TableCell colSpan={5} className="text-center">
+        No users found.
+      </TableCell>
+    </TableRow>
+  ) : (
+
+          users.map((user) => (
 
             <TableRow key={user.id}>
 
@@ -47,17 +56,28 @@ function UserTable({ users, onEdit }: UserTableProps) {
               <TableCell>{user.phone}</TableCell>
 
               <TableCell>
+              <div className="flex gap-3">
                 <button
                     onClick = {() => onEdit(user)}
                     className="text-blue-600 hover:underline"
                     >
                         Edit
                 </button>
+
+                <button
+                    onClick = {() => onDelete(user)}
+                    className="text-blue-600 hover:underline"
+                    >
+                       Delete
+                </button>
+                </div>
               </TableCell>
 
             </TableRow>
 
-          ))}
+          ))
+        )}
+        
 
         </TableBody>
 
