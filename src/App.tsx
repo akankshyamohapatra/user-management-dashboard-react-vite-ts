@@ -6,6 +6,10 @@ import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
 import Settings from "./pages/Settings";
 
+import Profile from "./pages/Profile";
+
+import Login from "./pages/Login";
+
 function App() {
   return (
     <Routes>
@@ -19,7 +23,12 @@ function App() {
 
         <Route path="/settings" element={<Settings />} />
 
+        <Route path="/profile" element={<Profile />} />
+
       </Route>
+
+
+      <Route path="/login" element={<Login />} />
     </Routes>
   );
 }

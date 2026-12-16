@@ -47,6 +47,14 @@ function Users() {
 
   const [searchTerm, setSearchTerm] = useState("");
 
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const [usersPerPage] = useState(5);
+
+  const indexOfLastUser = currentPage * usersPerPage;
+
+  const indexOfFirstUser = indexOfLastUser - usersPerPage;
+
 
 
 const filteredUsers = users.filter((user) => 
@@ -54,6 +62,32 @@ const filteredUsers = users.filter((user) =>
     user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     user.email.toLowerCase().includes(searchTerm.toLowerCase()) 
 );
+
+
+const currentUsers = filteredUsers.slice(
+    indexOfFirstUser,
+    indexOfLastUser
+);
+
+
+const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
+
+
+function goToNextPage() {
+    setCurrentPage((previousPage) => previousPage + 1);
+}
+
+function goToPreviousPage() {
+    setCurrentPage((previousPage) => previousPage - 1);  
+}
+
+
+useEffect(() => {
+    
+    setCurrentPage(1);
+}, [searchTerm])
+
+
 
 
   // Fetch users
@@ -319,10 +353,46 @@ return (
 
   
       <UserTable 
-      users={filteredUsers} 
+    // users={users}  first step
+    //   users={filteredUsers}  2nd step
+    users={currentUsers} 
       onEdit={handleEditUser}
       onDelete={handleDeleteUser}
       />
+
+
+
+
+
+<div className="flex items-center justify-between mt-4">
+
+  <Button
+    variant="outline"
+    onClick={goToPreviousPage}
+    disabled={currentPage === 1}
+  >
+    Previous
+  </Button>
+
+  <p className="text-sm">
+    Page {currentPage} of {totalPages}
+  </p>
+
+  <Button
+    variant="outline"
+    onClick={goToNextPage}
+    disabled={currentPage === totalPages || totalPages === 0}
+  >
+    Next
+  </Button>
+
+</div>
+
+
+
+
+
+
   
     </div>
   );
