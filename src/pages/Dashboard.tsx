@@ -1,7 +1,47 @@
 
 import SummaryCard from "@/components/dashboard/SummaryCard";
 
+import { useEffect, useState } from "react";
+
+import type { User } from "@/types/type";
+
+import { getUsers } from "@/services/apiService";
+
 function Dashboard() {
+
+    const [users, setUsers] = useState<User[]>([])
+
+    const [loading, setLoading] = useState<boolean>(true);
+
+    const [error, setError] = useState<string | null>(null);
+
+
+    useEffect(() => {
+        async function fetchUsers() {
+            try{
+                const data = await getUsers();
+                setUsers(data);
+            } catch (error){
+                setError("Unable to fetch dashboard statistics");
+                console.error(error);
+            } finally{
+                setLoading(false);
+            }
+        }
+
+        fetchUsers();
+    }, []);
+
+
+    if(loading){
+        return <p>Loading dashboard statistics...</p>
+    }
+
+    if(error){
+        return <p className="text-red-500">{error}</p>
+    }
+
+
   return (
     <div className="space-y-6">
 
@@ -24,15 +64,15 @@ function Dashboard() {
 
         <SummaryCard
           title="Total Users"
-          value={10}
+          value={users.length}
           description="Registered users"
         />
 
-        <SummaryCard
+        {/* <SummaryCard
           title="Active Users"
           value={8}
           description="Currently active"
-        />
+        /> */}
 
       </div>
 

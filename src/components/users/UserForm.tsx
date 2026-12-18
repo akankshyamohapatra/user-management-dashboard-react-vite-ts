@@ -10,40 +10,108 @@ interface UserFormProps {
     phone: string;
   }) => void;
 
-  intialData?: User | null;   //optional prop
+  initialData?: User | null;   //optional prop
   submitLabel?: string;       //optional prop
 }
 
-function UserForm({ onSubmit, intialData, submitLabel = "Save User" }: UserFormProps) {
-  const [name, setName] = useState(intialData?.name ?? "");
-  const [email, setEmail] = useState(intialData?.email ?? "");
-  const [phone, setPhone] = useState(intialData?.phone ?? "");
+function UserForm({ onSubmit, initialData, submitLabel = "Save User" }: UserFormProps) {
+  const [name, setName] = useState(initialData?.name ?? "");
+  const [email, setEmail] = useState(initialData?.email ?? "");
+  const [phone, setPhone] = useState(initialData?.phone ?? "");
 
-  const [error, setError] = useState("");
+//   const [error, setError] = useState("");
+
+const [errors, setErrors] = useState({
+    name: "",
+    email: "",
+    phone: "",
+})
+
+
+
 
 useEffect(() => {
-    setName(intialData?.name ?? "");
-    setEmail(intialData?.email ?? "");
-    setPhone(intialData?.phone ?? "");
-setError("");
-}, [intialData]);
+    setName(initialData?.name ?? "");
+    setEmail(initialData?.email ?? "");
+    setPhone(initialData?.phone ?? "");
+
+
+// setError("");
+
+setErrors({
+    name: "",
+    email: "",
+    phone: "",
+})
+
+}, [initialData]);
 
 
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (!name.trim() || !email.trim() || !phone.trim()) {
-      setError("All fields are required.");
-      return;
-    }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+const newErrors = {
+    name: "",
+    email: "",
+    phone: "",
+};
 
-    setError("");
+
+if(!name.trim()){
+    newErrors.name = "Name is required";
+}
+
+
+if(!email.trim()){
+    newErrors.email = "Email is required";
+} else {
+    const emailPattern = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/i;
+
+    if(!emailPattern.test(email.trim())){
+        newErrors.email = "Please enter a valid email address";
+    }
+}
+
+
+if(!phone.trim()){
+    newErrors.phone = "Phone number is required";
+} else {
+    const phonePattern = /^\+[1-9]\d{1,14}$/;
+
+    if(!phonePattern.test(phone.trim())){
+        newErrors.phone = "Please enter a valid phone number";
+    }
+}
+
+
+setErrors(newErrors);
+
+if(newErrors.name || newErrors.email || newErrors.phone){
+    return;
+}
+
+
+
+
+
+    // if (!name.trim() || !email.trim() || !phone.trim()) {
+    //   setError("All fields are required.");
+    //   return;
+    // }
+
+    // if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    //   setError("Please enter a valid email address.");
+    //   return;
+    // }
+
+    // setError("");
+
+
+
+
+
 
     onSubmit({
       name: name.trim(),
@@ -63,8 +131,21 @@ setError("");
             placeholder="Enter name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+
+                
+            
+
+          
           />
         </div>
+
+
+{errors.name && (
+    <p className="text-sm text-red-500">{errors.name}</p>
+)}
+
+
+
 
         <div>
           <label>Email</label>
@@ -73,8 +154,22 @@ setError("");
             placeholder="Enter email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+
+                
+            
+
+
+            
           />
         </div>
+
+
+{errors.email && (
+    <p className="text-sm text-red-500">{errors.email}</p>
+)}
+
+
+
 
         <div>
           <label>Phone</label>
@@ -83,11 +178,16 @@ setError("");
             placeholder="Enter phone number"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
+
+                
+            
+
+            
           />
         </div>
 
-        {error && (
-          <p className="text-sm text-red-500">{error}</p>
+        {errors.phone && (
+          <p className="text-sm text-red-500">{errors.phone}</p>
         )}
 
         <button type="submit">
