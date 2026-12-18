@@ -83,7 +83,7 @@ function goToPreviousPage() {
 
 
 useEffect(() => {
-    
+
     setCurrentPage(1);
 }, [searchTerm])
 
@@ -106,33 +106,40 @@ useEffect(() => {
     fetchUsers();
   }, []);
 
+
+
+
   // Create a new user
-  async function handleCreateUser(userData: {
-    name: string;
-    email: string;
-    phone: string;
-  }) {
-    try {
-      setCreating(true);
-      setCreateError(null);
 
-      const createdUser = await createUser(userData);
+//   async function handleCreateUser(userData: {
+//     name: string;
+//     email: string;
+//     phone: string;
+//   }) {
+//     try {
+//       setCreating(true);
+//       setCreateError(null);
 
-      const newUser: User = {
-        ...createdUser,
-        username: createdUser.name,
-      };
+//       const createdUser = await createUser(userData);
 
-      setUsers((currentUsers) => [...currentUsers, newUser]);
+//       const newUser: User = {
+//         ...createdUser,
+//         username: createdUser.name,
+//       };
 
-      setDialogOpen(false);
+//       setUsers((currentUsers) => [...currentUsers, newUser]);
 
-    } catch {
-      setCreateError("Unable to create user");
-    } finally {
-      setCreating(false);
-    }
-  }
+//       setDialogOpen(false);
+
+//     } catch {
+//       setCreateError("Unable to create user");
+//     } finally {
+//       setCreating(false);
+//     }
+//   }
+
+
+
 
   //handle editing
 
@@ -282,7 +289,7 @@ return (
   
           <UserForm 
           onSubmit={handleSubmitUser} 
-          intialData={selectedUser}
+          initialData={selectedUser}
           submitLabel={selectedUser ? "Save Changes" : "Save User"}
           />
   
