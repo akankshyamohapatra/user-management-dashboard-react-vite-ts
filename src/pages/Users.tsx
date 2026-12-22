@@ -73,6 +73,19 @@ const currentUsers = filteredUsers.slice(
 const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
 
 
+useEffect(() => {
+    if(totalPages === 0){
+        setCurrentPage(1);
+    } else if (currentPage > totalPages){
+        setCurrentPage(totalPages);
+    }
+},[currentPage, totalPages]);
+
+
+
+
+
+
 function goToNextPage() {
     setCurrentPage((previousPage) => previousPage + 1);
 }
@@ -91,17 +104,38 @@ useEffect(() => {
 
 
   // Fetch users
-  useEffect(() => {
-    async function fetchUsers() {
-      try {
-        const data = await getUsers();
-        setUsers(data);
-      } catch {
-        setError("Unable to load users");
-      } finally {
-        setLoading(false);
-      }
+
+  async function fetchUsers() {
+    try {
+      setLoading(true);
+      setError(null);
+
+
+      const data = await getUsers();
+      setUsers(data);
+    } catch {
+      setError("Unable to load users");
+    } finally {
+      setLoading(false);
     }
+  }
+
+
+
+
+
+
+  useEffect(() => {
+    // async function fetchUsers() {
+    //     try {
+    //       const data = await getUsers();
+    //       setUsers(data);
+    //     } catch {
+    //       setError("Unable to load users");
+    //     } finally {
+    //       setLoading(false);
+    //     }
+    //   }
 
     fetchUsers();
   }, []);
@@ -147,6 +181,7 @@ function handleEditUser(user: User) {
 
 setSelectedUser(user);
 setDialogOpen(true);
+setCreateError(null);
 }
 
 
@@ -243,7 +278,17 @@ async function confirmDeleteUser(){
   }
 
   if (error) {
-    return <p className="text-red-500">{error}</p>;
+    return (
+        <div>
+    <p className="text-red-500">{error}</p>
+
+    <Button 
+    onClick = {fetchUsers}
+    className="mt-5"
+    >Retry</Button>
+
+</div>
+);
   }
 
   
@@ -260,7 +305,10 @@ return (
         </div>
   
         <button
-          onClick={() => setDialogOpen(true)}
+          onClick={() => {setDialogOpen(true);
+            setSelectedUser(null);
+            setCreateError(null);
+          }}
           className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
         >
           Add User
@@ -291,6 +339,7 @@ return (
           onSubmit={handleSubmitUser} 
           initialData={selectedUser}
           submitLabel={selectedUser ? "Save Changes" : "Save User"}
+          apiError={createError}
           />
   
           {creating && (
@@ -346,7 +395,11 @@ return (
 
 
 
-<div className="flex items-center justify-between gap-4">
+{/* <div className="flex items-center justify-between gap-4"> */}
+
+<div className="space-y-4">
+<label className="font-bold"> Search Users :</label>
+
   <Input
     placeholder="Search by name or email..."
     value={searchTerm}
